@@ -1,0 +1,12 @@
+model = "gpt-5.4"
+
+approval_policy = "on-request"
+
+sandbox_mode = "workspace-write"
+
+[features]
+rmcp_client = true
+
+[mcp_servers.figma]
+url = "https://mcp.figma.com/mcp"
+enabled = true

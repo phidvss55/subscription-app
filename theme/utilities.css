@@ -1,0 +1,93 @@
+@utility ds-card {
+  border-radius: 28px;
+  border-width: 1px;
+  border-color: var(--color-border);
+  background-color: var(--color-background);
+  padding: 28px;
+  box-shadow: 0 14px 40px rgba(13, 19, 43, 0.05);
+}
+
+@utility ds-section-title {
+  color: var(--color-lingua-purple);
+  font-family: var(--font-poppins-semibold);
+  font-size: 16px;
+  line-height: 20px;
+  text-transform: uppercase;
+}
+
+@utility ds-section-label {
+  color: var(--color-text-secondary);
+  font-family: var(--font-poppins-semibold);
+  font-size: 11px;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+@utility ds-divider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--color-border);
+}
+
+@utility ds-h1 {
+  color: var(--color-text-primary);
+  font-family: var(--font-poppins-bold);
+  font-size: 32px;
+  line-height: 38px;
+}
+
+@utility ds-h2 {
+  color: var(--color-text-primary);
+  font-family: var(--font-poppins-semibold);
+  font-size: 24px;
+  line-height: 31px;
+}
+
+@utility ds-h3 {
+  color: var(--color-text-primary);
+  font-family: var(--font-poppins-semibold);
+  font-size: 20px;
+  line-height: 26px;
+}
+
+@utility ds-h4 {
+  color: var(--color-text-primary);
+  font-family: var(--font-poppins-medium);
+  font-size: 16px;
+  line-height: 22px;
+}
+
+@utility ds-body-lg {
+  color: var(--color-text-primary);
+  font-family: var(--font-poppins-regular);
+  font-size: 16px;
+  line-height: 26px;
+}
+
+@utility ds-body-md {
+  color: var(--color-text-primary);
+  font-family: var(--font-poppins-regular);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+@utility ds-body-sm {
+  color: var(--color-text-secondary);
+  font-family: var(--font-poppins-regular);
+  font-size: 13px;
+  line-height: 21px;
+}
+
+@utility ds-caption {
+  color: var(--color-text-secondary);
+  font-family: var(--font-poppins-regular);
+  font-size: 11px;
+  line-height: 15px;
+}
+
+@utility ds-meta {
+  color: var(--color-text-secondary);
+  font-family: var(--font-poppins-regular);
+  font-size: 14px;
+  line-height: 22px;
+}
