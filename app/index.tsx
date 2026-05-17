@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { Link } from "expo-router";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -24,6 +25,20 @@ export default function Index() {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
+        <View className="mb-5 rounded-[24px] border border-border bg-white p-5">
+          <Text className="font-poppins-semibold text-[18px] leading-[24px] text-text-primary">
+            Preview the onboarding screen
+          </Text>
+          <Text className="mt-2 font-poppins-regular text-[14px] leading-[22px] text-text-secondary">
+            Open the first app screen built from the provided mobile design.
+          </Text>
+          <Link href="/onboarding" asChild>
+            <Text className="mt-4 self-start rounded-[18px] bg-lingua-deep-purple px-5 py-3 font-poppins-semibold text-[14px] leading-[18px] text-white">
+              Open onboarding
+            </Text>
+          </Link>
+        </View>
+
         <View className={isWide ? "flex-row gap-5" : "gap-5"}>
           <View className={isWide ? "w-[49%] gap-5" : "gap-5"}>
             <SectionCard title="Brand">
