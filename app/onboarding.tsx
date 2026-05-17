@@ -1,11 +1,11 @@
 import { Image } from "expo-image";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Link } from "expo-router";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { SpeechBubble } from "@/components/onboarding/speech-bubble";
 import { images } from "@/constants/images";
 import { colors } from "@/theme";
-import { Link } from "expo-router/build/link/Link";
 
 export default function OnboardingScreen() {
   return (
@@ -78,20 +78,22 @@ export default function OnboardingScreen() {
           </Text>
         </Link>
 
-        <View className="mt-9">
-          <View style={styles.buttonShadow}>
-            <View className="rounded-[22px] bg-lingua-deep-purple px-7 py-6">
-              <View className="flex-row items-center justify-center">
-                <Text className="font-poppins-semibold text-[18px] leading-[24px] text-white">
-                  Get Started
-                </Text>
-                <Text className="ml-24 font-poppins-medium text-[30px] leading-[30px] text-white">
-                  ›
-                </Text>
+        <Link href="/sign-up" asChild>
+          <TouchableOpacity activeOpacity={0.9} className="mt-9">
+            <View style={styles.buttonShadow}>
+              <View className="rounded-[22px] bg-lingua-deep-purple px-7 py-6">
+                <View className="flex-row items-center justify-center">
+                  <Text className="font-poppins-semibold text-[18px] leading-[24px] text-white">
+                    Get Started
+                  </Text>
+                  <Text className="ml-24 font-poppins-medium text-[30px] leading-[30px] text-white">
+                    ›
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
-        </View>
+          </TouchableOpacity>
+        </Link>
       </ScrollView>
     </SafeAreaView>
   );
