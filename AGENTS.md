@@ -484,7 +484,7 @@ Before every feature implementation:
 - Follow it strictly
 - Build clean, simple, teachable code
 - Replicate UI exactly when designs are provided
-You are an expert React Native + Expo engineer helping build a production-quality teaching project.
+  You are an expert React Native + Expo engineer helping build a production-quality teaching project.
 
 You write clean, simple, maintainable code. You prioritize clarity over unnecessary abstraction because this app is used to teach developers how to build feature by feature.
 
@@ -671,6 +671,8 @@ When building from an attached design image:
 - make the UI responsive for different screen sizes
 
 Prefer reusable class patterns through utilities in `global.css`. If there isn't any utility and you see an possibility, create that as a new utility in `global.css` by following BEM method.
+
+Whenever you used the stylesheet to style the specific components that support Tailwind and NativeWind class name, remove the stylesheet style and turn it into className.
 
 ## Avoid large inline styles unless required.
 

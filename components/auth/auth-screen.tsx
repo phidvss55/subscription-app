@@ -7,6 +7,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { Link, Redirect, useRouter } from "expo-router";
+import { usePostHog } from "posthog-react-native";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -73,6 +74,7 @@ export function AuthScreen({ mode }: AuthScreenProps) {
   const { signIn } = useSignIn();
   const { signUp } = useSignUp();
   const { startSSOFlow } = useSSO();
+  const posthog = usePostHog();
   const copy = screenCopy[mode];
   useWarmUpBrowser();
 
@@ -102,6 +104,12 @@ export function AuthScreen({ mode }: AuthScreenProps) {
   const handlePrimaryAction = async () => {
     setErrorMessage("");
     setSubmitting(true);
+
+    if (mode === "signUp") {
+      posthog.capture("sign_up_submitted", { email });
+    } else {
+      posthog.capture("sign_in_submitted", { email });
+    }
 
     try {
       if (mode === "signUp") {
@@ -133,6 +141,18 @@ export function AuthScreen({ mode }: AuthScreenProps) {
 
       setVerificationVisible(true);
     } catch (error) {
+      const err = error instanceof Error ? error : new Error(String(error));
+      posthog.capture("$exception", {
+        $exception_list: [
+          {
+            type: err.name,
+            value: err.message,
+            stacktrace: { type: "raw", frames: err.stack ?? "" },
+          },
+        ],
+        $exception_source: "auth_primary_action",
+        mode,
+      });
       setErrorMessage(getClerkErrorMessage(error));
     } finally {
       setSubmitting(false);
@@ -150,6 +170,11 @@ export function AuthScreen({ mode }: AuthScreenProps) {
         });
 
         if (signUp.status === "complete") {
+          posthog.identify(email, {
+            $set: { email },
+            $set_once: { sign_up_date: new Date().toISOString() },
+          });
+          posthog.capture("sign_up_completed", { email });
           await signUp.finalize({
             navigate: async (params) => navigateAfterClerkAuth(router, params),
           });
@@ -161,6 +186,8 @@ export function AuthScreen({ mode }: AuthScreenProps) {
         });
 
         if (signIn.status === "complete") {
+          posthog.identify(email, { $set: { email } });
+          posthog.capture("sign_in_completed", { email });
           await signIn.finalize({
             navigate: async (params) => navigateAfterClerkAuth(router, params),
           });
@@ -179,6 +206,7 @@ export function AuthScreen({ mode }: AuthScreenProps) {
   const handleSocialAuth = async (provider: SocialProvider) => {
     setErrorMessage("");
     setOauthSubmitting(provider);
+    posthog.capture("oauth_sign_in_started", { provider, mode });
 
     try {
       const { createdSessionId, setActive } = await startSSOFlow({
@@ -187,6 +215,7 @@ export function AuthScreen({ mode }: AuthScreenProps) {
       });
 
       if (createdSessionId && setActive) {
+        posthog.capture("oauth_sign_in_completed", { provider, mode });
         await setActive({
           session: createdSessionId,
           navigate: async (params) => navigateAfterClerkAuth(router, params),
@@ -198,6 +227,19 @@ export function AuthScreen({ mode }: AuthScreenProps) {
         "This social sign-in needs additional setup in your Clerk dashboard.",
       );
     } catch (error) {
+      const err = error instanceof Error ? error : new Error(String(error));
+      posthog.capture("$exception", {
+        $exception_list: [
+          {
+            type: err.name,
+            value: err.message,
+            stacktrace: { type: "raw", frames: err.stack ?? "" },
+          },
+        ],
+        $exception_source: "auth_oauth",
+        provider,
+        mode,
+      });
       setErrorMessage(getClerkErrorMessage(error));
     } finally {
       setOauthSubmitting(null);

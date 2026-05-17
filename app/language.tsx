@@ -2,7 +2,8 @@ import { useAuth } from "@clerk/expo";
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { Link, Redirect, useRouter } from "expo-router";
-import { useState } from "react";
+import { usePostHog } from "posthog-react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -17,14 +18,40 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LanguageOptionCard } from "@/components/language/language-option-card";
 import { images } from "@/constants/images";
 import { languages } from "@/data/languages";
+import { useLanguageStore } from "@/store/language-store";
 import { LanguageCode } from "@/types/learning";
 import { colors } from "@/theme";
 
 export default function LanguageScreen() {
   const { isLoaded, isSignedIn } = useAuth();
   const router = useRouter();
+  const posthog = usePostHog();
+  const { hasHydrated, selectedLanguageCode, setSelectedLanguage } =
+    useLanguageStore();
   const [query, setQuery] = useState("");
   const [selectedCode, setSelectedCode] = useState<LanguageCode>("es");
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleSearchChange = useCallback(
+    (text: string) => {
+      setQuery(text);
+      if (searchTimerRef.current) {
+        clearTimeout(searchTimerRef.current);
+      }
+      if (text.trim().length > 0) {
+        searchTimerRef.current = setTimeout(() => {
+          posthog.capture("language_searched", { query: text.trim() });
+        }, 600);
+      }
+    },
+    [posthog],
+  );
+
+  useEffect(() => {
+    if (selectedLanguageCode) {
+      setSelectedCode(selectedLanguageCode);
+    }
+  }, [selectedLanguageCode]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filteredLanguages = normalizedQuery
@@ -39,7 +66,7 @@ export default function LanguageScreen() {
   const selectedLanguage =
     languages.find((language) => language.code === selectedCode) ?? languages[0];
 
-  if (!isLoaded) {
+  if (!isLoaded || !hasHydrated) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={colors.brandDeepPurple} />
@@ -77,7 +104,7 @@ export default function LanguageScreen() {
           <Feather name="search" size={22} color="#8A94B2" />
           <TextInput
             value={query}
-            onChangeText={setQuery}
+            onChangeText={handleSearchChange}
             placeholder="Search languages"
             placeholderTextColor="#8A94B2"
             underlineColorAndroid="transparent"
@@ -113,7 +140,14 @@ export default function LanguageScreen() {
 
         <TouchableOpacity
           activeOpacity={0.9}
-          onPress={() => router.replace("/")}
+          onPress={() => {
+            posthog.capture("language_confirmed", {
+              language_code: selectedCode,
+              language_name: selectedLanguage.name,
+            });
+            setSelectedLanguage(selectedCode);
+            router.replace("/");
+          }}
           style={styles.confirmButtonShadow}
           className="mt-5 rounded-[26px] bg-lingua-deep-purple px-6 py-[18px]"
         >

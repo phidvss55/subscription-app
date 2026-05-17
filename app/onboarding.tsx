@@ -1,6 +1,7 @@
 import { useAuth } from "@clerk/expo";
 import { Image } from "expo-image";
 import { Link, Redirect } from "expo-router";
+import { usePostHog } from "posthog-react-native";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -10,6 +11,7 @@ import { colors } from "@/theme";
 
 export default function OnboardingScreen() {
   const { isLoaded, isSignedIn } = useAuth();
+  const posthog = usePostHog();
 
   if (!isLoaded) {
     return (
@@ -94,7 +96,11 @@ export default function OnboardingScreen() {
         </Link>
 
         <Link href="/sign-up" asChild>
-          <TouchableOpacity activeOpacity={0.9} className="mt-9">
+          <TouchableOpacity
+            activeOpacity={0.9}
+            className="mt-9"
+            onPress={() => posthog.capture("onboarding_get_started_tapped")}
+          >
             <View style={styles.buttonShadow}>
               <View className="rounded-[22px] bg-lingua-deep-purple px-7 py-6">
                 <View className="flex-row items-center justify-center">
