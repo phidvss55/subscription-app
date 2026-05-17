@@ -4,6 +4,8 @@ import { Text, TouchableOpacity, View } from "react-native";
 type SocialProvider = "google" | "facebook" | "apple";
 
 type SocialAuthButtonProps = {
+  disabled?: boolean;
+  onPress?: () => void;
   provider: SocialProvider;
 };
 
@@ -22,13 +24,22 @@ const socialConfig = {
   },
 } as const;
 
-export function SocialAuthButton({ provider }: SocialAuthButtonProps) {
+export function SocialAuthButton({
+  disabled,
+  onPress,
+  provider,
+}: SocialAuthButtonProps) {
   const config = socialConfig[provider];
 
   return (
     <TouchableOpacity
       activeOpacity={0.85}
+      disabled={disabled}
+      onPress={onPress}
       className="mt-4 flex-row items-center rounded-[20px] border border-border bg-white px-6 py-5"
+      style={{
+        opacity: disabled ? 0.65 : 1,
+      }}
     >
       <View className="w-10 items-center justify-center">{config.icon}</View>
       <Text className="ml-8 font-poppins-medium text-[16px] leading-[20px] text-text-primary">

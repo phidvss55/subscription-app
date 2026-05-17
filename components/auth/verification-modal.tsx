@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "expo-router";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -14,23 +13,32 @@ import {
 import { colors } from "@/theme";
 
 type VerificationModalProps = {
+  errorMessage?: string;
   email: string;
+  onCodeChange?: (code: string) => void;
+  onComplete: (code: string) => Promise<void> | void;
   visible: boolean;
   onClose: () => void;
+  pending?: boolean;
 };
 
 export function VerificationModal({
+  errorMessage,
   email,
+  onCodeChange,
+  onComplete,
   visible,
   onClose,
+  pending,
 }: VerificationModalProps) {
-  const router = useRouter();
   const inputRef = useRef<TextInput>(null);
+  const lastSubmittedCodeRef = useRef("");
   const [code, setCode] = useState("");
 
   useEffect(() => {
     if (!visible) {
       setCode("");
+      lastSubmittedCodeRef.current = "";
       return;
     }
 
@@ -42,17 +50,18 @@ export function VerificationModal({
   }, [visible]);
 
   useEffect(() => {
-    if (code.length !== 6) {
+    if (code.length < 6) {
+      lastSubmittedCodeRef.current = "";
       return;
     }
 
-    const timeout = setTimeout(() => {
-      onClose();
-      router.replace("/");
-    }, 150);
+    if (pending || code === lastSubmittedCodeRef.current) {
+      return;
+    }
 
-    return () => clearTimeout(timeout);
-  }, [code, onClose, router]);
+    lastSubmittedCodeRef.current = code;
+    void onComplete(code);
+  }, [code, onComplete, pending]);
 
   return (
     <Modal
@@ -105,12 +114,20 @@ export function VerificationModal({
             })}
           </Pressable>
 
+          {errorMessage ? (
+            <Text className="mt-4 text-center font-poppins-regular text-[13px] leading-[20px] text-error">
+              {errorMessage}
+            </Text>
+          ) : null}
+
           <TextInput
             ref={inputRef}
             value={code}
-            onChangeText={(value) =>
-              setCode(value.replace(/\D/g, "").slice(0, 6))
-            }
+            onChangeText={(value) => {
+              const nextCode = value.replace(/\D/g, "").slice(0, 6);
+              setCode(nextCode);
+              onCodeChange?.(nextCode);
+            }}
             keyboardType="number-pad"
             textContentType="oneTimeCode"
             autoComplete="one-time-code"

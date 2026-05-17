@@ -1,6 +1,14 @@
+import { useAuth } from "@clerk/expo";
 import { Image } from "expo-image";
-import { Link } from "expo-router";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Link, Redirect } from "expo-router";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ColorSwatch } from "@/components/design-system/color-swatch";
@@ -16,8 +24,21 @@ import {
 } from "@/theme";
 
 export default function Index() {
+  const { isLoaded, isSignedIn } = useAuth();
   const { width } = useWindowDimensions();
   const isWide = width >= 1120;
+
+  if (!isLoaded) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.brandDeepPurple} />
+      </View>
+    );
+  }
+
+  if (!isSignedIn) {
+    return <Redirect href="/onboarding" />;
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -35,6 +56,12 @@ export default function Index() {
           <Link href="/onboarding" asChild>
             <Text className="mt-4 self-start rounded-[18px] bg-lingua-deep-purple px-5 py-3 font-poppins-semibold text-[14px] leading-[18px] text-white">
               Open onboarding
+            </Text>
+          </Link>
+
+          <Link href="/language" asChild>
+            <Text className="mt-3 self-start rounded-[18px] border border-border bg-surface px-5 py-3 font-poppins-semibold text-[14px] leading-[18px] text-text-primary">
+              Open language selection
             </Text>
           </Link>
         </View>
@@ -68,11 +95,7 @@ export default function Index() {
                 <Text className="ds-section-label">Semantic</Text>
                 <View className="mt-4 flex-row flex-wrap gap-x-4 gap-y-6">
                   {semanticPalette.map((swatch) => (
-                    <ColorSwatch
-                      key={swatch.label}
-                      {...swatch}
-                      size="small"
-                    />
+                    <ColorSwatch key={swatch.label} {...swatch} size="small" />
                   ))}
                 </View>
               </View>
@@ -81,11 +104,7 @@ export default function Index() {
                 <Text className="ds-section-label">Neutrals</Text>
                 <View className="mt-4 flex-row flex-wrap gap-x-4 gap-y-6">
                   {neutralPalette.map((swatch) => (
-                    <ColorSwatch
-                      key={swatch.label}
-                      {...swatch}
-                      size="small"
-                    />
+                    <ColorSwatch key={swatch.label} {...swatch} size="small" />
                   ))}
                 </View>
               </View>
@@ -99,8 +118,8 @@ export default function Index() {
                 Poppins
               </Text>
               <Text className="mt-5 max-w-[560px] ds-body-md text-text-secondary">
-                Poppins is a modern, geometric sans-serif typeface that
-                provides excellent readability and a friendly personality.
+                Poppins is a modern, geometric sans-serif typeface that provides
+                excellent readability and a friendly personality.
               </Text>
 
               <View className="mt-8">
@@ -117,6 +136,12 @@ export default function Index() {
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.background,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
