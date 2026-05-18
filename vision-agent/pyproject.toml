@@ -1,0 +1,20 @@
+[project]
+name = "vision-agent"
+version = "0.1.0"
+description = "Voice-only AI language teacher service for the Expo teaching app."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "python-dotenv>=1.0.1",
+  "vision-agents[getstream,openai]",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["main.py", "smoke_check.py", "README.md", ".env.example"]
+
+[tool.hatch.build.targets.sdist]
+include = ["main.py", "smoke_check.py", "README.md", ".env.example", "pyproject.toml"]
