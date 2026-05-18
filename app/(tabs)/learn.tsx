@@ -18,7 +18,7 @@ import {
 import { PracticeCard } from "@/components/learn/practice-card";
 import { getLessonBackdrop, getLessonBadge, images } from "@/constants/images";
 import { getLanguageByCode } from "@/data/languages";
-import { getLessonsForLanguage, getLessonById } from "@/data/lessons";
+import { getLessonById, getLessonsForLanguage } from "@/data/lessons";
 import { getUnitsForLanguage } from "@/data/units";
 import { useLanguageStore } from "@/store/language-store";
 import { colors } from "@/theme";
@@ -26,14 +26,16 @@ import { ActivityType, Lesson } from "@/types/learning";
 
 type LearnViewMode = "lessons" | "practice";
 
-const practiceIconByActivity: Record<ActivityType, keyof typeof Ionicons.glyphMap> =
-  {
-    chat: "chatbubble-ellipses-outline",
-    flashcards: "albums-outline",
-    "listen-and-repeat": "headset-outline",
-    speak: "mic-outline",
-    "word-bank": "grid-outline",
-  };
+const practiceIconByActivity: Record<
+  ActivityType,
+  keyof typeof Ionicons.glyphMap
+> = {
+  chat: "chatbubble-ellipses-outline",
+  flashcards: "albums-outline",
+  "listen-and-repeat": "headset-outline",
+  speak: "mic-outline",
+  "word-bank": "grid-outline",
+};
 
 export default function LearnTabScreen() {
   const router = useRouter();
@@ -42,7 +44,9 @@ export default function LearnTabScreen() {
   const [viewMode, setViewMode] = useState<LearnViewMode>("lessons");
 
   const selectedLanguage = useMemo(() => {
-    return selectedLanguageCode ? getLanguageByCode(selectedLanguageCode) : null;
+    return selectedLanguageCode
+      ? getLanguageByCode(selectedLanguageCode)
+      : null;
   }, [selectedLanguageCode]);
 
   const unit = useMemo(() => {
@@ -68,7 +72,8 @@ export default function LearnTabScreen() {
     }
 
     const defaultLesson =
-      languageLessons.find((lesson) => lesson.order === 3) ?? languageLessons[0];
+      languageLessons.find((lesson) => lesson.order === 3) ??
+      languageLessons[0];
 
     setSelectedLessonId((currentValue) => {
       const lessonStillExists = languageLessons.some(
@@ -80,7 +85,7 @@ export default function LearnTabScreen() {
   }, [languageLessons]);
 
   const selectedLesson = useMemo(() => {
-    return selectedLessonId ? getLessonById(selectedLessonId) ?? null : null;
+    return selectedLessonId ? (getLessonById(selectedLessonId) ?? null) : null;
   }, [selectedLessonId]);
 
   const progressIndex = selectedLesson?.order ?? 1;
@@ -167,7 +172,8 @@ export default function LearnTabScreen() {
             {heroLesson?.title ?? "Lessons"}
           </Text>
           <Text className="mt-2 font-poppins-medium text-[16px] leading-[22px] text-[#6B7290]">
-            Unit {unit?.order ?? 3} • {progressIndex} / {totalLessons || 6} lessons
+            Unit {unit?.order ?? 3} • {progressIndex} / {totalLessons || 6}{" "}
+            lessons
           </Text>
         </View>
 
@@ -186,7 +192,8 @@ export default function LearnTabScreen() {
 
           <View className="absolute left-4 top-5 rounded-full bg-white/82 px-4 py-2">
             <Text className="font-poppins-medium text-[13px] leading-[17px] text-text-primary">
-              {selectedLanguage?.flagEmoji ?? "🌍"} {selectedLanguage?.name ?? "Language"}
+              {selectedLanguage?.flagEmoji ?? "🌍"}{" "}
+              {selectedLanguage?.name ?? "Language"}
             </Text>
           </View>
 

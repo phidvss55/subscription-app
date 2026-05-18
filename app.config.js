@@ -23,13 +23,36 @@ export default {
       predictiveBackGestureEnabled: false,
     },
     web: {
-      output: "static",
+      output: "server",
       favicon: "./assets/images/favicon.png",
     },
     plugins: [
       "expo-secure-store",
       "@clerk/expo",
-      "expo-router",
+      [
+        "expo-router",
+        {
+          origin: process.env.EXPO_PUBLIC_API_ORIGIN,
+        },
+      ],
+      [
+        "expo-build-properties",
+        {
+          android: {
+            minSdkVersion: 24,
+          },
+        },
+      ],
+      "@stream-io/video-react-native-sdk",
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          cameraPermission:
+            "$(PRODUCT_NAME) uses the camera for future live teacher lessons.",
+          microphonePermission:
+            "$(PRODUCT_NAME) uses the microphone for AI audio speaking lessons.",
+        },
+      ],
       [
         "expo-splash-screen",
         {
